@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from flask import Blueprint, current_app, jsonify, request
 
 from ..services.parking_ops import entry_vehicle, exit_vehicle, set_spot_status
@@ -93,3 +94,58 @@ def spots_set():
         return _err(e["code"], e["message"])
     return _ok(result.data)
 
+
+@api_bp.get("/history")
+def history():
+    plate = (request.args.get("plate") or "").strip().upper()
+    if not plate:
+        return _err("INVALID_PLATE", "车牌号不能为空")
+
+    state = _store().load_state()
+    sessions = state.history.get(plate, [])
+
+    total_minutes = 0
+    now_dt = datetime.now()
+
+    def parse_dt(ts: str | None) -> datetime | None:
+        if not ts:
+            return None
+        try:
+            return datetime.fromisoformat(ts)
+        except Exception:
+            return None
+
+    out_sessions = []
+    for s in sessions:
+        t_in = parse_dt(s.in_at)
+        t_out = parse_dt(s.out_at)
+        minutes = None
+        if t_in:
+            t_end = t_out or now_dt
+            seconds = max(0, int((t_end - t_in).total_seconds()))
+            minutes = max(1, (seconds + 59) // 60)
+            total_minutes += minutes
+        out_sessions.append(
+            {
+                **s.to_dict(),
+                "status": "IN" if s.out_at is None else "OUT",
+                "minutes": minutes,
+            }
+        )
+
+    h = total_minutes // 60
+    m = total_minutes % 60
+
+    return _ok(
+        {
+            "plate": plate,
+            "summary": {
+                "count": len(sessions),
+                "total_minutes": total_minutes,
+                "h": h,
+                "m": m,
+                "text": f"一共停车{len(sessions)}次，一共停{h}h{m}min",
+            },
+            "sessions": out_sessions,
+        }
+    )

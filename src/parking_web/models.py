@@ -89,11 +89,37 @@ class Event:
 
 
 @dataclass
+class ParkingSession:
+    in_at: str
+    out_at: str | None = None
+    spot_id: str | None = None
+    entrance_id: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "in_at": self.in_at,
+            "out_at": self.out_at,
+            "spot_id": self.spot_id,
+            "entrance_id": self.entrance_id,
+        }
+
+    @staticmethod
+    def from_dict(d: dict[str, Any]) -> "ParkingSession":
+        return ParkingSession(
+            in_at=str(d.get("in_at") or ""),
+            out_at=d.get("out_at"),
+            spot_id=d.get("spot_id"),
+            entrance_id=d.get("entrance_id"),
+        )
+
+
+@dataclass
 class ParkingState:
     meta: dict[str, Any]
     spots: list[Spot]
     vehicles: dict[str, Vehicle]
     events: list[Event]
+    history: dict[str, list[ParkingSession]]
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -101,6 +127,10 @@ class ParkingState:
             "spots": [s.to_dict() for s in self.spots],
             "vehicles": {k: v.to_dict() for k, v in self.vehicles.items()},
             "events": [e.to_dict() for e in self.events],
+            "history": {
+                plate: [s.to_dict() for s in sessions]
+                for plate, sessions in self.history.items()
+            },
         }
 
     @staticmethod
@@ -116,5 +146,37 @@ class ParkingState:
             vehicles[str(k)] = Vehicle.from_dict(v2)
 
         events = [Event.from_dict(x) for x in (d.get("events") or [])]
-        return ParkingState(meta=meta, spots=spots, vehicles=vehicles, events=events)
 
+        history_raw = d.get("history") if "history" in d else None
+        history: dict[str, list[ParkingSession]] = {}
+        if isinstance(history_raw, dict):
+            for plate, sessions_raw in history_raw.items():
+                if not isinstance(sessions_raw, list):
+                    continue
+                history[str(plate)] = [ParkingSession.from_dict(x or {}) for x in sessions_raw]
+        else:
+            # Backfill from events when no explicit history exists (older data files).
+            for e in events:
+                payload = e.payload or {}
+                plate = payload.get("plate")
+                if not plate:
+                    continue
+                plate2 = str(plate)
+                if e.type == "ENTRY":
+                    history.setdefault(plate2, []).append(
+                        ParkingSession(
+                            in_at=e.ts,
+                            out_at=None,
+                            spot_id=payload.get("spot_id"),
+                            entrance_id=payload.get("entrance_id"),
+                        )
+                    )
+                elif e.type == "EXIT":
+                    sessions = history.get(plate2) or []
+                    for s in reversed(sessions):
+                        if s.out_at is None:
+                            s.out_at = e.ts
+                            s.spot_id = s.spot_id or payload.get("spot_id")
+                            break
+
+        return ParkingState(meta=meta, spots=spots, vehicles=vehicles, events=events, history=history)

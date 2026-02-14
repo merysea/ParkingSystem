@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% set title = "历史查询" %}
+{% block content %}
+  <section class="card">
+    <div class="card-title">历史信息查询（按车牌号）</div>
+    <form method="get" class="form">
+      <label>
+        车牌号
+        <input name="plate" value="{{ plate or '' }}" placeholder="例如：京Q12345" required />
+      </label>
+      <button class="btn primary" type="submit">查询</button>
+    </form>
+  </section>
+
+  {% if plate %}
+    <section class="card" style="margin-top: 14px;">
+      <div class="card-title">查询结果：<span class="mono">{{ plate }}</span></div>
+      {% if summary and summary.count > 0 %}
+        <div class="kpi-row two" style="margin-top: 12px;">
+          <div class="kpi">
+            <div class="kpi-num">{{ summary.count }}</div>
+            <div class="kpi-label">停车次数</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num nowrap">{{ summary.h }}h{{ summary.m }}min</div>
+            <div class="kpi-label">累计时长</div>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top: 12px;">
+          <table class="table">
+            <thead>
+              <tr>
+                <th class="nowrap">序号</th>
+                <th class="nowrap">车辆状态</th>
+                <th class="nowrap">入库时间</th>
+                <th class="nowrap">出库时间</th>
+                <th class="nowrap">车位</th>
+                <th class="nowrap">停留</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in rows %}
+                <tr>
+                  <td class="mono nowrap">{{ r.idx }}</td>
+                  <td class="nowrap">
+                    {% if r.status == "IN" %}
+                      <span class="tag tag-in">在停</span>
+                    {% else %}
+                      <span class="tag tag-out">已出库</span>
+                    {% endif %}
+                  </td>
+                  <td class="muted nowrap">{{ r.in_at|dt_short }}</td>
+                  <td class="muted nowrap">{{ r.out_at|dt_short }}</td>
+                  <td class="mono nowrap">{{ r.spot_id or "-" }}</td>
+                  <td class="muted nowrap">
+                    {% if r.minutes is not none %}
+                      {{ (r.minutes // 60) }}h{{ (r.minutes % 60) }}min
+                    {% else %}
+                      -
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="muted">未找到该车牌的历史停车记录。</div>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

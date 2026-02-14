@@ -12,6 +12,7 @@ def _state_with_spots(spots, entrances=None):
         spots=spots,
         vehicles={},
         events=[],
+        history={},
     )
 
 
@@ -35,4 +36,3 @@ def test_recommend_prefer_zone():
     res = recommend_spot(st, entrance_id="E1", prefer_zone="B")
     assert res.ok
     assert res.spot and res.spot.id == "B-01"
-

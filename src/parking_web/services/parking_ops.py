@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from ..models import Event, ParkingState, Vehicle, now_iso
+from ..models import Event, ParkingSession, ParkingState, Vehicle, now_iso
 from .guidance import recommend_spot
 
 
@@ -57,10 +57,16 @@ def entry_vehicle(state: ParkingState, plate: str, entrance_id: str = "E1", pref
 
     spot.status = "OCCUPIED"
     spot.plate = plate2
-    spot.sensor_ts = now_iso()
+    ts_in = now_iso()
+    spot.sensor_ts = ts_in
 
-    v = Vehicle(plate=plate2, status="IN", spot_id=spot.id, in_at=now_iso(), out_at=None)
+    v = Vehicle(plate=plate2, status="IN", spot_id=spot.id, in_at=ts_in, out_at=None)
     state.vehicles[plate2] = v
+
+    sessions = state.history.setdefault(plate2, [])
+    sessions.append(ParkingSession(in_at=ts_in, out_at=None, spot_id=spot.id, entrance_id=entrance_id))
+    if len(sessions) > 500:
+        state.history[plate2] = sessions[-500:]
 
     _append_event(state, "ENTRY", {"plate": plate2, "spot_id": spot.id, "entrance_id": entrance_id})
     return OpResult(
@@ -95,12 +101,22 @@ def exit_vehicle(state: ParkingState, plate: str) -> OpResult:
     v.out_at = out_at
     v.spot_id = None
 
+    session_in_at = v.in_at
+    sessions = state.history.get(plate2) or []
+    for s in reversed(sessions):
+        if s.out_at is None:
+            s.out_at = out_at
+            s.spot_id = s.spot_id or spot_id
+            session_in_at = s.in_at or session_in_at
+            break
+
     minutes = None
-    if v.in_at:
+    if session_in_at:
         try:
-            t_in = datetime.fromisoformat(v.in_at)
+            t_in = datetime.fromisoformat(session_in_at)
             t_out = datetime.fromisoformat(out_at)
-            minutes = int((t_out - t_in).total_seconds() // 60)
+            seconds = max(0, int((t_out - t_in).total_seconds()))
+            minutes = max(1, (seconds + 59) // 60)
         except Exception:
             minutes = None
 
@@ -161,4 +177,3 @@ def set_spot_status(state: ParkingState, spot_id: str, status: str, plate: str |
     spot.sensor_ts = now_iso()
     _append_event(state, "SENSOR_UPDATE", {"spot_id": spot.id, "status": spot.status, "plate": spot.plate})
     return OpResult(ok=True, data={"spot": spot.to_dict()})
-

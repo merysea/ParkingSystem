@@ -42,6 +42,7 @@ body {
 @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
 
 .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 12px; }
+.kpi-row.two { grid-template-columns: repeat(2, 1fr); }
 .kpi { border-radius: 12px; padding: 12px; border: 1px solid var(--border); }
 .kpi-num { font-size: 1.8rem; font-weight: 800; line-height: 1.2; }
 .kpi-label { color: var(--muted); }

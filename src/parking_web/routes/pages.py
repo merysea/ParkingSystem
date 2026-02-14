@@ -123,3 +123,61 @@ def admin_spots():
     state = _store().load_state()
     grid = state.meta.get("grid") or {"rows": 10, "cols": 10}
     return render_template("admin_spots.html", meta=state.meta, grid=grid, poll_seconds=_cfg().poll_seconds)
+
+
+@pages_bp.get("/history")
+def history_page():
+    plate = (request.args.get("plate") or "").strip().upper()
+    state = _store().load_state()
+
+    rows = []
+    summary = None
+    if plate:
+        sessions = state.history.get(plate, [])
+        total_minutes = 0
+        now_dt = datetime.now()
+
+        def parse_dt(ts: str | None) -> datetime | None:
+            if not ts:
+                return None
+            try:
+                return datetime.fromisoformat(ts)
+            except Exception:
+                return None
+
+        for idx, s in enumerate(sessions, start=1):
+            t_in = parse_dt(s.in_at)
+            t_out = parse_dt(s.out_at)
+            status = "IN" if s.out_at is None else "OUT"
+
+            minutes = None
+            if t_in:
+                t_end = t_out or now_dt
+                seconds = max(0, int((t_end - t_in).total_seconds()))
+                minutes = max(1, (seconds + 59) // 60)
+                total_minutes += minutes
+
+            rows.append(
+                {
+                    "idx": idx,
+                    "status": status,
+                    "in_at": s.in_at,
+                    "out_at": s.out_at,
+                    "spot_id": s.spot_id,
+                    "minutes": minutes,
+                }
+            )
+
+        h = total_minutes // 60
+        m = total_minutes % 60
+        summary = {
+            "count": len(sessions),
+            "total_minutes": total_minutes,
+            "h": h,
+            "m": m,
+            "text": f"一共停车{len(sessions)}次，一共停{h}h{m}min",
+        }
+
+        rows = list(reversed(rows))
+
+    return render_template("history.html", plate=plate, rows=rows, summary=summary)

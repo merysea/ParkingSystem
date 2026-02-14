@@ -34,4 +34,4 @@ def build_default_state(rows: int, cols: int, entrances: list[dict[str, Any]]) -
             spots.append(Spot(id=sid, zone=zone, r=r, c=c, status="FREE", plate=None, sensor_ts=None))
 
     events = [Event(ts=now_iso(), type="INIT", payload={"rows": rows, "cols": cols, "entrances": entrances})]
-    return ParkingState(meta=meta, spots=spots, vehicles={}, events=events)
+    return ParkingState(meta=meta, spots=spots, vehicles={}, events=events, history={})

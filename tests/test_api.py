@@ -38,10 +38,16 @@ def test_entry_and_exit_flow(client):
     assert data3["ok"] is True
     assert data3["data"]["spot_id"] == spot_id
 
+    r4 = client.get("/api/history", query_string={"plate": "粤B12345"})
+    data4 = r4.get_json()
+    assert data4["ok"] is True
+    assert data4["data"]["summary"]["count"] == 1
+    assert len(data4["data"]["sessions"]) == 1
+    assert data4["data"]["summary"]["total_minutes"] >= 1
+
 
 def test_spots_endpoint(client):
     r = client.get("/api/spots")
     data = r.get_json()
     assert data["ok"] is True
     assert "spots" in data["data"]
-
