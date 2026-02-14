@@ -4,6 +4,15 @@
   <section class="card">
     <div class="card-title">管理端（模拟传感器更新）</div>
     <div class="muted">点击车位可快速切换：FREE → OCCUPIED → OUT_OF_SERVICE → FREE</div>
+    <div class="legend">
+      <span class="legend-item free">空闲</span>
+      <span class="legend-item occ">占用</span>
+      <span class="legend-item oos">停用</span>
+      <span class="legend-item zone zone-a">A区</span>
+      <span class="legend-item zone zone-b">B区</span>
+      <span class="legend-item zone zone-c">C区</span>
+      <span class="legend-item zone zone-d">D区</span>
+    </div>
     <div id="map"
          class="map"
          data-rows="{{ grid.rows }}"
@@ -22,4 +31,3 @@
     window.PARKING.initMap();
   </script>
 {% endblock %}
-

@@ -50,7 +50,8 @@
   }
 
   function applySpotToCell(cell, spot, highlightId) {
-    cell.className = `spot ${statusClass(spot.status)}${spot.id === highlightId ? " highlight" : ""}`;
+    const zoneClass = spot.zone ? ` zone-${String(spot.zone).toLowerCase()}` : "";
+    cell.className = `spot ${statusClass(spot.status)}${zoneClass}${spot.id === highlightId ? " highlight" : ""}`;
     const plateText = spot.plate ? `车牌：${spot.plate}` : (spot.status === "OCCUPIED" ? "车牌：未知" : "");
     cell.children[0].textContent = spot.id;
     cell.children[1].textContent = `${spot.zone}区 · ${spot.status}${plateText ? " · " + plateText : ""}`;
@@ -129,4 +130,3 @@
   window.PARKING = window.PARKING || {};
   window.PARKING.initMap = initMap;
 })();
-

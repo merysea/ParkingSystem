@@ -22,19 +22,39 @@
     </div>
 
     <div class="card">
-      <div class="card-title">最近事件</div>
-      <div class="events">
-        {% for e in events %}
-          <div class="event">
-            <span class="event-ts">{{ e.ts }}</span>
-            <span class="event-type">{{ e.type }}</span>
-            <span class="event-payload">{{ e.payload }}</span>
-          </div>
-        {% else %}
-          <div class="muted">暂无事件</div>
-        {% endfor %}
+      <div class="card-title">车辆状态（最近更新）</div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="nowrap">车牌号</th>
+              <th class="nowrap">当前状态</th>
+              <th>入库时间</th>
+              <th>出库时间</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in vehicles %}
+              <tr>
+                <td class="mono nowrap">{{ v.plate }}</td>
+                <td>
+                  {% if v.status == "IN" %}
+                    <span class="tag tag-in">在停</span>
+                  {% else %}
+                    <span class="tag tag-out">已出库</span>
+                  {% endif %}
+                </td>
+                <td class="muted nowrap">{{ v.in_at|dt_short }}</td>
+                <td class="muted nowrap">{{ v.out_at|dt_short }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td class="muted" colspan="4">暂无车辆记录</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 {% endblock %}
-

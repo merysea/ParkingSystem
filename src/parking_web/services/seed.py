@@ -6,12 +6,14 @@ from ..models import Event, ParkingState, SCHEMA_VERSION, Spot, now_iso
 
 
 def _zone_for_col(c: int, cols: int) -> str:
-    third = max(1, cols // 3)
-    if c < third:
+    quarter = max(1, cols // 4)
+    if c < quarter:
         return "A"
-    if c < third * 2:
+    if c < quarter * 2:
         return "B"
-    return "C"
+    if c < quarter * 3:
+        return "C"
+    return "D"
 
 
 def build_default_state(rows: int, cols: int, entrances: list[dict[str, Any]]) -> ParkingState:
@@ -22,7 +24,7 @@ def build_default_state(rows: int, cols: int, entrances: list[dict[str, Any]]) -
         "updated_at": now_iso(),
     }
 
-    counts: dict[str, int] = {"A": 0, "B": 0, "C": 0}
+    counts: dict[str, int] = {"A": 0, "B": 0, "C": 0, "D": 0}
     spots: list[Spot] = []
     for r in range(rows):
         for c in range(cols):
@@ -33,4 +35,3 @@ def build_default_state(rows: int, cols: int, entrances: list[dict[str, Any]]) -
 
     events = [Event(ts=now_iso(), type="INIT", payload={"rows": rows, "cols": cols, "entrances": entrances})]
     return ParkingState(meta=meta, spots=spots, vehicles={}, events=events)
-

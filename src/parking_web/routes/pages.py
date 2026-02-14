@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from flask import Blueprint, current_app, redirect, render_template, request, url_for
 
 from ..config import Config
@@ -23,13 +24,22 @@ def dashboard():
     free_n = sum(1 for s in state.spots if s.status == "FREE")
     occ_n = sum(1 for s in state.spots if s.status == "OCCUPIED")
     oos_n = sum(1 for s in state.spots if s.status == "OUT_OF_SERVICE")
+
+    def last_dt(v) -> datetime:
+        ts = v.out_at or v.in_at or ""
+        try:
+            return datetime.fromisoformat(ts)
+        except Exception:
+            return datetime.min
+
+    vehicles = sorted(state.vehicles.values(), key=last_dt, reverse=True)[:20]
     return render_template(
         "dashboard.html",
         meta=state.meta,
         free_n=free_n,
         occ_n=occ_n,
         oos_n=oos_n,
-        events=list(reversed(state.events[-12:])),
+        vehicles=vehicles,
     )
 
 
@@ -113,4 +123,3 @@ def admin_spots():
     state = _store().load_state()
     grid = state.meta.get("grid") or {"rows": 10, "cols": 10}
     return render_template("admin_spots.html", meta=state.meta, grid=grid, poll_seconds=_cfg().poll_seconds)
-

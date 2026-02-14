@@ -45,7 +45,7 @@ uv run python app.py
 ## 数据
 
 默认数据文件：`data/parking_state.json`
-- 首次启动若不存在，会自动生成 10x10 网格车位与入口 `E1(0,0)`
+- 首次启动若不存在，会自动生成 10x10 网格车位与入口 `E1(0,0)`，分区为 A/B/C/D（按列划分）
 
 可通过环境变量覆盖：
 - `PARKING_DATA_PATH`：JSON 文件路径
