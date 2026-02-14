@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set title = "入库成功" %}
+{% block content %}
+  <section class="grid2">
+    <div class="card">
+      <div class="card-title">入库成功</div>
+      <div class="bigline">车牌：<b>{{ data.plate }}</b></div>
+      <div class="bigline">分配车位：<b>{{ data.spot.id }}</b>（{{ data.spot.zone }}区）</div>
+      <div class="muted">距离（曼哈顿）：{{ data.guidance.distance }}</div>
+      <div class="path">
+        <div class="path-title">简单路径（坐标点）</div>
+        <div class="path-points">
+          {% for p in data.guidance.path_points %}
+            <span class="chip">({{ p.r }},{{ p.c }})</span>
+          {% endfor %}
+        </div>
+      </div>
+      <a class="btn" href="{{ url_for('pages.map_page', highlight=highlight) }}">去地图查看高亮</a>
+    </div>
+
+    <div class="card">
+      <div class="card-title">下一步</div>
+      <div class="muted">如需模拟传感器变更车位状态，可到“管理端”。</div>
+      <div class="btnrow">
+        <a class="btn" href="{{ url_for('pages.in_form') }}">继续入库</a>
+        <a class="btn" href="{{ url_for('pages.out_form') }}">车辆出库</a>
+        <a class="btn" href="{{ url_for('pages.admin_spots') }}">管理端</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+

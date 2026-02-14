@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set title = "仪表盘" %}
+{% block content %}
+  <section class="grid2">
+    <div class="card">
+      <div class="card-title">车位概览</div>
+      <div class="kpi-row">
+        <div class="kpi kpi-free">
+          <div class="kpi-num">{{ free_n }}</div>
+          <div class="kpi-label">空闲</div>
+        </div>
+        <div class="kpi kpi-occ">
+          <div class="kpi-num">{{ occ_n }}</div>
+          <div class="kpi-label">占用</div>
+        </div>
+        <div class="kpi kpi-oos">
+          <div class="kpi-num">{{ oos_n }}</div>
+          <div class="kpi-label">停用</div>
+        </div>
+      </div>
+      <div class="muted">更新时间：{{ meta.updated_at }}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">最近事件</div>
+      <div class="events">
+        {% for e in events %}
+          <div class="event">
+            <span class="event-ts">{{ e.ts }}</span>
+            <span class="event-type">{{ e.type }}</span>
+            <span class="event-payload">{{ e.payload }}</span>
+          </div>
+        {% else %}
+          <div class="muted">暂无事件</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
+

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% set title = "车辆出库" %}
+{% block content %}
+  <section class="card">
+    <div class="card-title">车辆出库</div>
+    <form method="post" class="form">
+      <label>
+        车牌号
+        <input name="plate" value="{{ plate or '' }}" placeholder="例如：粤B12345" required />
+      </label>
+      <button class="btn primary" type="submit">出库</button>
+    </form>
+  </section>
+{% endblock %}
+

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title or "智能停车系统" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container">
+        <div class="brand">智能停车系统</div>
+        <nav class="nav">
+          <a href="{{ url_for('pages.dashboard') }}">仪表盘</a>
+          <a href="{{ url_for('pages.map_page') }}">车位地图</a>
+          <a href="{{ url_for('pages.in_form') }}">入库</a>
+          <a href="{{ url_for('pages.out_form') }}">出库</a>
+          <a href="{{ url_for('pages.find_form') }}">找车</a>
+          <a href="{{ url_for('pages.admin_spots') }}">管理端</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      {% if error %}
+        <div class="alert alert-error">
+          <div class="alert-title">操作失败</div>
+          <div>{{ error.message }}</div>
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <span>数据：JSON 本地持久化；刷新：轮询</span>
+      </div>
+    </footer>
+  </body>
+</html>
+

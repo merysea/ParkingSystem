@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set title = "管理端 - 车位状态" %}
+{% block content %}
+  <section class="card">
+    <div class="card-title">管理端（模拟传感器更新）</div>
+    <div class="muted">点击车位可快速切换：FREE → OCCUPIED → OUT_OF_SERVICE → FREE</div>
+    <div id="map"
+         class="map"
+         data-rows="{{ grid.rows }}"
+         data-cols="{{ grid.cols }}"
+         data-poll="{{ poll_seconds }}"
+         data-highlight=""></div>
+    <div class="muted">更新时间：<span id="updatedAt">{{ meta.updated_at }}</span></div>
+  </section>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script>
+    window.PARKING = window.PARKING || {};
+    window.PARKING.mode = "admin";
+    window.PARKING.apiBase = "{{ url_for('api.spots') }}";
+    window.PARKING.apiSet = "{{ url_for('api.spots_set') }}";
+    window.PARKING.initMap();
+  </script>
+{% endblock %}
+

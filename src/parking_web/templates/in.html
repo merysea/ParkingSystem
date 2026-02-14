@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set title = "车辆入库" %}
+{% block content %}
+  <section class="card">
+    <div class="card-title">车辆入库（自动推荐车位）</div>
+    <form method="post" class="form">
+      <label>
+        车牌号
+        <input name="plate" value="{{ plate or '' }}" placeholder="例如：粤B12345" required />
+      </label>
+      <label>
+        入口
+        <select name="entrance_id">
+          {% for e in entrances %}
+            <option value="{{ e.id }}">{{ e.id }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        偏好分区（可选）
+        <select name="prefer_zone">
+          <option value="">不限</option>
+          <option value="A">A区</option>
+          <option value="B">B区</option>
+          <option value="C">C区</option>
+        </select>
+      </label>
+      <button class="btn primary" type="submit">入库并推荐</button>
+    </form>
+  </section>
+{% endblock %}
+

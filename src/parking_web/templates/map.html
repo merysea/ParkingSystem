@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set title = "车位地图" %}
+{% block content %}
+  <section class="card">
+    <div class="card-title">车位监测（网格地图）</div>
+    <div class="legend">
+      <span class="legend-item free">空闲</span>
+      <span class="legend-item occ">占用</span>
+      <span class="legend-item oos">停用</span>
+      <span class="legend-item hl">高亮</span>
+    </div>
+    <div id="map"
+         class="map"
+         data-rows="{{ grid.rows }}"
+         data-cols="{{ grid.cols }}"
+         data-poll="{{ poll_seconds }}"
+         data-highlight="{{ highlight or '' }}"></div>
+    <div class="muted">更新时间：<span id="updatedAt">{{ meta.updated_at }}</span></div>
+  </section>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script>
+    window.PARKING = window.PARKING || {};
+    window.PARKING.mode = "view";
+    window.PARKING.apiBase = "{{ url_for('api.spots') }}";
+    window.PARKING.initMap();
+  </script>
+{% endblock %}
+
