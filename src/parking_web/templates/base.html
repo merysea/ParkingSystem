@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ title or "智能停车系统" }}</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("parking_theme");
+          var t = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          if (t) document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
   </head>
   <body>
@@ -18,6 +27,7 @@
           <a href="{{ url_for('pages.find_form') }}">找车</a>
           <a href="{{ url_for('pages.history_page') }}">历史查询</a>
           <a href="{{ url_for('pages.admin_spots') }}">管理端</a>
+          <button id="themeToggle" type="button" class="theme-toggle" aria-label="切换主题" title="切换主题"></button>
         </nav>
       </div>
     </header>
@@ -37,5 +47,7 @@
         <span>数据：JSON 本地持久化；刷新：轮询</span>
       </div>
     </footer>
+
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
   </body>
 </html>
