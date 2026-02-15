@@ -57,4 +57,107 @@
       </div>
     </div>
   </section>
+
+  <section id="ops" class="grid2" style="margin-top: 14px;">
+    <div id="ops-entry" class="card {% if ops_focus == 'entry' %}focus{% endif %}">
+      <div class="card-title">入库（自动推荐车位）</div>
+      {% if entry_error %}
+        <div class="alert alert-error">
+          <div class="alert-title">入库失败</div>
+          <div>{{ entry_error.message }}</div>
+        </div>
+      {% endif %}
+      {% if entry_data %}
+        <div class="alert alert-ok">
+          <div class="alert-title">入库成功</div>
+          <div class="bigline">车牌：<b>{{ entry_data.plate }}</b></div>
+          <div class="bigline">分配车位：<b>{{ entry_data.spot.id }}</b>（{{ entry_data.spot.zone }}区）</div>
+          <div class="muted">距离（曼哈顿）：{{ entry_data.guidance.distance }}</div>
+          <div class="btnrow">
+            <a class="btn" href="{{ url_for('pages.map_page', highlight=highlight) }}">去地图查看高亮</a>
+          </div>
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('pages.dashboard') }}#ops-entry" class="form">
+        <input type="hidden" name="action" value="entry" />
+        <label>
+          车牌号
+          <input name="plate" value="{{ entry_plate or '' }}" placeholder="例如：粤B12345" required />
+        </label>
+        <label>
+          入口
+          <select name="entrance_id">
+            {% for e in entrances %}
+              <option value="{{ e.id }}" {% if (entry_entrance_id or 'E1') == e.id %}selected{% endif %}>{{ e.id }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          偏好分区（可选）
+          <select name="prefer_zone">
+            <option value="" {% if not (entry_prefer_zone or '') %}selected{% endif %}>不限</option>
+            <option value="A" {% if (entry_prefer_zone or '') == 'A' %}selected{% endif %}>A区</option>
+            <option value="B" {% if (entry_prefer_zone or '') == 'B' %}selected{% endif %}>B区</option>
+            <option value="C" {% if (entry_prefer_zone or '') == 'C' %}selected{% endif %}>C区</option>
+            <option value="D" {% if (entry_prefer_zone or '') == 'D' %}selected{% endif %}>D区</option>
+          </select>
+        </label>
+        <button class="btn primary" type="submit">入库并推荐</button>
+      </form>
+    </div>
+
+    <div id="ops-exit" class="card {% if ops_focus == 'exit' %}focus{% endif %}">
+      <div class="card-title">出库</div>
+      {% if exit_error %}
+        <div class="alert alert-error">
+          <div class="alert-title">出库失败</div>
+          <div>{{ exit_error.message }}</div>
+        </div>
+      {% endif %}
+      {% if exit_data %}
+        <div class="alert alert-ok">
+          <div class="alert-title">出库成功</div>
+          <div class="bigline">车牌：<b>{{ exit_data.plate }}</b></div>
+          <div class="bigline">释放车位：<b>{{ exit_data.spot_id or "未知" }}</b></div>
+          <div class="muted">停车时长：{% if exit_data.minutes is not none %}{{ exit_data.minutes }} 分钟{% else %}未知{% endif %}</div>
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('pages.dashboard') }}#ops-exit" class="form">
+        <input type="hidden" name="action" value="exit" />
+        <label>
+          车牌号
+          <input name="plate" value="{{ exit_plate or '' }}" placeholder="例如：粤B12345" required />
+        </label>
+        <button class="btn primary" type="submit">出库</button>
+      </form>
+    </div>
+
+    <div id="ops-find" class="card {% if ops_focus == 'find' %}focus{% endif %}" style="grid-column: 1 / -1;">
+      <div class="card-title">找车（按车牌定位）</div>
+      {% if find_error %}
+        <div class="alert alert-error">
+          <div class="alert-title">查找失败</div>
+          <div>{{ find_error.message }}</div>
+        </div>
+      {% endif %}
+      {% if find_data %}
+        <div class="alert alert-ok">
+          <div class="alert-title">查找成功</div>
+          <div class="bigline">车牌：<b>{{ find_data.plate }}</b></div>
+          <div class="bigline">当前位置：<b>{{ find_data.spot.id }}</b>（{{ find_data.spot.zone }}区）</div>
+          <div class="btnrow">
+            <a class="btn" href="{{ url_for('pages.map_page', highlight=highlight) }}">去地图查看高亮</a>
+          </div>
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('pages.dashboard') }}#ops-find" class="form">
+        <input type="hidden" name="action" value="find" />
+        <label>
+          车牌号
+          <input name="plate" value="{{ find_plate or '' }}" placeholder="例如：粤B12345" required />
+        </label>
+        <button class="btn primary" type="submit">查找</button>
+      </form>
+    </div>
+  </section>
 {% endblock %}

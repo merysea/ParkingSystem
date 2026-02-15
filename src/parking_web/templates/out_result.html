@@ -8,9 +8,8 @@
     <div class="muted">停车时长：{% if data.minutes is not none %}{{ data.minutes }} 分钟{% else %}未知{% endif %}</div>
     <div class="btnrow">
       <a class="btn" href="{{ url_for('pages.map_page') }}">看地图</a>
-      <a class="btn" href="{{ url_for('pages.out_form') }}">继续出库</a>
-      <a class="btn" href="{{ url_for('pages.in_form') }}">入库</a>
+      <a class="btn" href="{{ url_for('pages.dashboard') }}#ops">继续出库</a>
+      <a class="btn" href="{{ url_for('pages.dashboard') }}#ops">入库</a>
     </div>
   </section>
 {% endblock %}
-

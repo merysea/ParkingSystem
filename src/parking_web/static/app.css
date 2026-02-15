@@ -110,6 +110,7 @@ body {
 }
 .card-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 12px; }
 .muted { color: var(--muted); }
+.card.focus { outline: 2px solid var(--highlight-outline); outline-offset: 2px; }
 
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
@@ -135,6 +136,7 @@ body {
 
 .alert { border-radius: 14px; padding: 14px; margin: 12px 0; border: 1px solid var(--border); }
 .alert-error { background: rgba(231,76,60,0.12); border-color: rgba(231,76,60,0.25); }
+.alert-ok { background: rgba(46,204,113,0.12); border-color: rgba(46,204,113,0.25); }
 .alert-title { font-weight: 800; margin-bottom: 6px; }
 
 .table-wrap { overflow-x: auto; }
