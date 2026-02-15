@@ -167,10 +167,17 @@ body {
   white-space: nowrap;
 }
 .tag-in { box-shadow: 0 0 0 2px rgba(46,204,113,0.25) inset; }
-.tag-out { box-shadow: 0 0 0 2px rgba(149,165,166,0.25) inset; color: var(--muted); }
+.tag-out { box-shadow: none; border: none; padding: 0; color: var(--muted); }
 
 .form { display: grid; gap: 12px; }
 label { display: grid; gap: 6px; }
+.field-row { display: flex; gap: 10px; align-items: center; }
+.field-row > input { flex: 1 1 auto; min-width: 0; }
+.plate-select { flex: 0 0 140px; padding-left: 10px; padding-right: 10px; }
+@media (max-width: 900px) {
+  .field-row { flex-wrap: wrap; }
+  .plate-select { flex: 1 1 100%; }
+}
 input, select {
   font-size: 1rem;
   padding: 10px 12px;

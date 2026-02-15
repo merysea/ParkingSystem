@@ -154,20 +154,34 @@ def history_page():
     plate = (request.args.get("plate") or "").strip().upper()
     state = _store().load_state()
 
+    def parse_dt(ts: str | None) -> datetime | None:
+        if not ts:
+            return None
+        try:
+            return datetime.fromisoformat(ts)
+        except Exception:
+            return None
+
+    recent: list[tuple[datetime, str]] = []
+    for p, sessions in (state.history or {}).items():
+        if not p or not sessions:
+            continue
+        last = None
+        for s in sessions:
+            t = parse_dt(getattr(s, "out_at", None)) or parse_dt(getattr(s, "in_at", None))
+            if t and (last is None or t > last):
+                last = t
+        if last:
+            recent.append((last, str(p).upper()))
+    recent.sort(key=lambda x: x[0], reverse=True)
+    recent_plates = [p for _, p in recent][:20]
+
     rows = []
     summary = None
     if plate:
         sessions = state.history.get(plate, [])
         total_minutes = 0
         now_dt = datetime.now()
-
-        def parse_dt(ts: str | None) -> datetime | None:
-            if not ts:
-                return None
-            try:
-                return datetime.fromisoformat(ts)
-            except Exception:
-                return None
 
         for idx, s in enumerate(sessions, start=1):
             t_in = parse_dt(s.in_at)
@@ -204,4 +218,10 @@ def history_page():
 
         rows = list(reversed(rows))
 
-    return render_template("history.html", plate=plate, rows=rows, summary=summary)
+    return render_template(
+        "history.html",
+        plate=plate,
+        rows=rows,
+        summary=summary,
+        recent_plates=recent_plates,
+    )
