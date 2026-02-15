@@ -22,11 +22,10 @@
       <div class="card-title">下一步</div>
       <div class="muted">如需模拟传感器变更车位状态，可到“管理端”。</div>
       <div class="btnrow">
-        <a class="btn" href="{{ url_for('pages.in_form') }}">继续入库</a>
-        <a class="btn" href="{{ url_for('pages.out_form') }}">车辆出库</a>
+        <a class="btn" href="{{ url_for('pages.dashboard') }}#ops">继续入库</a>
+        <a class="btn" href="{{ url_for('pages.dashboard') }}#ops">车辆出库</a>
         <a class="btn" href="{{ url_for('pages.admin_spots') }}">管理端</a>
       </div>
     </div>
   </section>
 {% endblock %}
-

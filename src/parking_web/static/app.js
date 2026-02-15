@@ -38,7 +38,10 @@
     const total = rows * cols;
     for (let i = 0; i < total; i++) {
       const btn = el("button", { class: "spot", type: "button" }, [
-        el("div", { class: "spot-id" }, ["..."]),
+        el("div", { class: "spot-head" }, [
+          el("div", { class: "spot-id" }, ["..."]),
+          el("div", { class: "spot-badge" }, ["..."]),
+        ]),
         el("div", { class: "spot-sub" }, ["加载中"]),
       ]);
       mapEl.appendChild(btn);
@@ -52,12 +55,32 @@
   function applySpotToCell(cell, spot, highlightId) {
     const zoneClass = spot.zone ? ` zone-${String(spot.zone).toLowerCase()}` : "";
     cell.className = `spot ${statusClass(spot.status)}${zoneClass}${spot.id === highlightId ? " highlight" : ""}`;
-    const plateText = spot.plate ? `车牌：${spot.plate}` : (spot.status === "OCCUPIED" ? "车牌：未知" : "");
-    cell.children[0].textContent = spot.id;
-    cell.children[1].textContent = `${spot.zone}区 · ${spot.status}${plateText ? " · " + plateText : ""}`;
+    const head = cell.children[0];
+    const idEl = head && head.children ? head.children[0] : null;
+    const badgeEl = head && head.children ? head.children[1] : null;
+    const subEl = cell.children[1];
+
+    const status = String(spot.status || "");
+    const zone = String(spot.zone || "");
+    const plate = spot.plate ? String(spot.plate) : "";
+
+    const badgeText = status === "FREE" ? "空闲" : status === "OCCUPIED" ? "占用" : "停用";
+    let subText = "";
+    if (status === "OCCUPIED") subText = plate || "已占用";
+
+    if (idEl) idEl.textContent = spot.id;
+    if (badgeEl) badgeEl.textContent = badgeText;
+    if (subEl) subEl.textContent = subText;
+
+    const titleParts = [];
+    if (zone) titleParts.push(`${zone}区`);
+    titleParts.push(spot.id);
+    titleParts.push(badgeText);
+    if (status === "OCCUPIED" && plate) titleParts.push(plate);
+    cell.title = titleParts.join(" · ");
     cell.dataset.spotId = spot.id;
-    cell.dataset.status = spot.status;
-    cell.dataset.plate = spot.plate || "";
+    cell.dataset.status = status;
+    cell.dataset.plate = plate;
   }
 
   async function refresh(mapEl) {

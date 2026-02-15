@@ -22,9 +22,6 @@
         <nav class="nav">
           <a href="{{ url_for('pages.dashboard') }}">仪表盘</a>
           <a href="{{ url_for('pages.map_page') }}">车位地图</a>
-          <a href="{{ url_for('pages.in_form') }}">入库</a>
-          <a href="{{ url_for('pages.out_form') }}">出库</a>
-          <a href="{{ url_for('pages.find_form') }}">找车</a>
           <a href="{{ url_for('pages.history_page') }}">历史查询</a>
           <a href="{{ url_for('pages.admin_spots') }}">管理端</a>
           <button id="themeToggle" type="button" class="theme-toggle" aria-label="切换主题" title="切换主题"></button>
@@ -41,12 +38,6 @@
       {% endif %}
       {% block content %}{% endblock %}
     </main>
-
-    <footer class="footer">
-      <div class="container">
-        <span>数据：JSON 本地持久化；刷新：轮询</span>
-      </div>
-    </footer>
 
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
   </body>

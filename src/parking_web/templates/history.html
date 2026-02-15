@@ -6,11 +6,33 @@
     <form method="get" class="form">
       <label>
         车牌号
-        <input name="plate" value="{{ plate or '' }}" placeholder="例如：京Q12345" required />
+        <div class="field-row">
+          <input name="plate" value="{{ plate or '' }}" placeholder="例如：京Q12345" required />
+          <select id="recentPlates" class="plate-select" aria-label="最近记录" title="最近记录">
+            <option value="" selected disabled>最近记录</option>
+            {% for p in (recent_plates or []) %}
+              <option value="{{ p }}">{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
       </label>
       <button class="btn primary" type="submit">查询</button>
     </form>
   </section>
+
+  <script>
+    (function () {
+      const sel = document.getElementById("recentPlates");
+      if (!sel) return;
+      sel.addEventListener("change", function () {
+        const v = (sel.value || "").trim();
+        if (!v) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set("plate", v);
+        window.location.href = url.toString();
+      });
+    })();
+  </script>
 
   {% if plate %}
     <section class="card" style="margin-top: 14px;">
